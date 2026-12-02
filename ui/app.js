@@ -122,11 +122,33 @@ function bindStatic() {
     }
   });
   $('#open-dir-btn').addEventListener('click', () => api('open_data_dir'));
+  $('#mobile-btn').addEventListener('click', openMobileModal);
+  $('#mobile-close').addEventListener('click', () => { $('#mobile-modal').hidden = true; });
+  $('#mobile-copy').addEventListener('click', async () => {
+    const url = $('#mobile-url').value;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch (err) {
+      $('#mobile-url').select();
+      document.execCommand('copy');
+    }
+    toast('地址已复制');
+  });
   $('#ocr-file-input').addEventListener('change', handleOcrFile);
 }
 
-function debounce(fn, wait) {
-  let timer = null;
+async function openMobileModal() {
+  try {
+    const res = await api('start_mobile_server');
+    $('#mobile-url').value = res.url;
+    $('#mobile-modal').hidden = false;
+    setTimeout(() => $('#mobile-url').select(), 60);
+  } catch (err) {
+    toast(`启动失败：${err.message || err}`, true);
+  }
+}
+
+function debounce(fn, wait) {  let timer = null;
   return (...args) => {
     clearTimeout(timer);
     timer = setTimeout(() => fn(...args), wait);

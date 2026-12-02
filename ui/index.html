@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>洛谷错题本</title>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <div id="app">
@@ -33,6 +33,7 @@
     <div class="side-foot">
       <button class="ghost-btn" id="export-btn">导出 Markdown</button>
       <button class="ghost-btn" id="open-dir-btn">数据目录</button>
+      <button class="ghost-btn" id="mobile-btn">手机查看</button>
     </div>
   </aside>
 
@@ -78,8 +79,21 @@
 </div>
 
 <input type="file" id="ocr-file-input" accept="image/*" hidden>
+<div class="modal-mask" id="mobile-modal" hidden>
+  <div class="modal-card">
+    <h3>手机查看错题</h3>
+    <p class="sub">让手机和电脑连接同一个 WiFi，然后用手机浏览器打开下面的地址；也可以把地址填入安卓 App。查看为只读，数据不会离开你的电脑。</p>
+    <div class="addr-row">
+      <input id="mobile-url" readonly>
+      <button class="primary-btn" id="mobile-copy">复制</button>
+    </div>
+    <p class="sub" id="mobile-hint">若手机打不开：请确认电脑端保持运行，并在 Windows 防火墙提示时点击“允许访问”。</p>
+    <div class="modal-actions"><button class="ghost-btn" id="mobile-close">关闭</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

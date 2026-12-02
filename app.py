@@ -18,6 +18,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
 from pygments.lexers.special import TextLexer
 
+from core import mobile as mobile_mod
 from core import notes as notes_mod
 from core import ocr as ocr_mod
 from core import review as review_mod
@@ -43,6 +44,7 @@ class Api:
     def __init__(self, db: Database):
         self.db = db
         self._md = None
+        self._mobile = None
 
     # ---------- 基础 ----------
 
@@ -70,7 +72,9 @@ class Api:
         return self.render_markdown(notes_mod.beautify(text))
 
     def highlight_css(self) -> str:
-        return HtmlFormatter(style="default").get_style_defs(".codehilite")
+        formatter = HtmlFormatter(style="default")
+        # highlight_code 输出 .highlight，Markdown 代码块输出 .codehilite，两者都要着色
+        return formatter.get_style_defs(".codehilite") + "\n" + formatter.get_style_defs(".highlight")
 
     def highlight_code(self, code: str, language: str = "cpp") -> str:
         try:
@@ -183,6 +187,12 @@ class Api:
         if url.startswith(("http://", "https://")):
             webbrowser.open(url)
         return {"ok": True}
+
+    def start_mobile_server(self):
+        """启动手机访问服务，返回局域网地址。"""
+        if self._mobile is None:
+            self._mobile = mobile_mod.MobileServer(self.db, self, UI_DIR)
+        return self._mobile.start()
 
     def export_markdown(self):
         with self.db.lock:

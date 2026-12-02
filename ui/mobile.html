@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#141a24">
+<title>洛谷错题本 · 手机版</title>
+<link rel="stylesheet" href="/api/css">
+<style>
+  :root {
+    --ink: #1c2422;
+    --muted: #6b7774;
+    --line: #e6ebe9;
+    --bg: #f4f6f7;
+    --card: #ffffff;
+    --accent: #4c5bd4;
+    --code-bg: #f1f3f6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: #141a24; color: #fff;
+    padding: 12px 16px calc(12px + env(safe-area-inset-top));
+    display: flex; align-items: center; gap: 10px;
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; flex: 1; }
+  header .sub { font-size: 12px; color: #9fb0c3; font-weight: 400; margin-left: 8px; }
+  .icon-btn {
+    background: rgba(255,255,255,.1); color: #fff; border: 0;
+    width: 34px; height: 34px; border-radius: 10px; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { background: rgba(255,255,255,.22); }
+  .search-wrap { padding: 12px 16px 4px; }
+  .search-wrap input {
+    width: 100%; border: 1px solid var(--line); background: var(--card);
+    border-radius: 12px; padding: 10px 14px; font-size: 15px; color: var(--ink);
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  main { padding: 8px 16px 32px; max-width: 720px; margin: 0 auto; }
+  .empty { color: var(--muted); text-align: center; padding: 48px 0; font-size: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 10px;
+  }
+  .card:active { border-color: #c9d2ff; }
+  .card .row1 { display: flex; align-items: baseline; gap: 8px; }
+  .card .title { font-size: 16px; font-weight: 600; line-height: 1.45; flex: 1; }
+  .pid { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .card .row2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .pill {
+    font-size: 12px; padding: 2px 9px; border-radius: 999px;
+    background: #eef1fb; color: var(--accent); font-weight: 600;
+  }
+  .pill.wa { background: #fdeceb; color: #c0392b; }
+  .pill.ac { background: #e8f6ee; color: #1e8e4e; }
+  .meta { color: var(--muted); font-size: 12px; margin-left: auto; }
+
+  /* 详情 */
+  .detail-head { padding-bottom: 4px; }
+  .detail-head h2 { font-size: 20px; margin: 10px 0 6px; line-height: 1.4; }
+  .detail-head .row2 { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  section.panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; margin-top: 12px;
+  }
+  section.panel > h3 {
+    margin: 0 0 10px; font-size: 14px; letter-spacing: .04em;
+    color: var(--muted); font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+  }
+  section.panel > h3::before {
+    content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--accent);
+  }
+  .md { font-size: 16px; line-height: 1.75; color: #252b2a; overflow-wrap: anywhere; }
+  .md p { margin: 8px 0; }
+  .md strong { color: #111816; font-weight: 700; }
+  .md h1, .md h2, .md h3, .md h4 { font-size: 18px; margin: 14px 0 8px; line-height: 1.4; }
+  .md ul, .md ol { padding-left: 24px; margin: 8px 0; }
+  .md li { margin-bottom: 6px; }
+  .md li::marker { color: var(--accent); font-weight: 600; }
+  .md code {
+    font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+    font-size: 14px; background: var(--code-bg); color: #2f3b38;
+    padding: 1px 6px; border-radius: 6px;
+  }
+  .highlight, .codehilite { background: #f7f9fb; border: 1px solid var(--line); border-radius: 12px; margin: 8px 0; }
+  .highlight pre, .codehilite pre { margin: 0; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+  .highlight code, .codehilite code { background: none; padding: 0; font-size: 13px; }
+  .shade { color: var(--muted); font-size: 13px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .gallery img { width: 100%; border-radius: 10px; border: 1px solid var(--line); }
+  .tl { border-left: 2px solid var(--line); padding-left: 12px; margin: 4px 0 0; }
+  .tl .item { margin-bottom: 10px; }
+  .tl .t { font-size: 13px; color: var(--muted); }
+  .tl .c { font-size: 14px; white-space: pre-wrap; }
+  .offline {
+    margin: 40px 16px; padding: 18px; border-radius: 14px;
+    background: #fff7e6; color: #8a5b00; font-size: 14px; line-height: 1.7;
+  }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <button class="icon-btn" id="back" hidden>‹</button>
+  <h1 id="head-title">洛谷错题本<span class="sub" id="head-sub"></span></h1>
+</header>
+
+<div id="list-screen">
+  <div class="search-wrap"><input id="search" type="search" placeholder="搜索题号、标题…"></div>
+  <main id="list"></main>
+</div>
+
+<div id="detail-screen" hidden><main id="detail"></main></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const state = { items: [], current: null };
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+function pill(status) {
+  const cls = status === 'WA' ? ' wa' : status === 'AC' ? ' ac' : '';
+  return `<span class="pill${cls}">${esc(status || '未标记')}</span>`;
+}
+
+async function fetchJSON(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function renderList(items) {
+  const box = $('#list');
+  if (!items.length) {
+    box.innerHTML = '<div class="empty">没有找到题目</div>';
+    return;
+  }
+  box.innerHTML = items.map((p) => `
+    <div class="card" data-id="${p.id}">
+      <div class="row1">
+        <span class="pid">${esc(p.pid || '#' + p.id)}</span>
+        <span class="title">${esc(p.title)}</span>
+      </div>
+      <div class="row2">
+        ${pill(p.status)}
+        ${p.difficulty ? `<span class="pill">${esc(p.difficulty)}</span>` : ''}
+        <span class="meta">${esc((p.updated_at || '').slice(0, 10))}</span>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('.card').forEach((el) => {
+    el.addEventListener('click', () => { location.hash = '#/p/' + el.dataset.id; });
+  });
+}
+
+async function loadList() {
+  try {
+    const data = await fetchJSON('/api/list');
+    state.items = data.items;
+    $('#head-sub').textContent = data.count ? data.count + ' 道题' : '';
+    renderList(data.items);
+  } catch (err) {
+    $('#list').innerHTML = `<div class="offline">连接不上电脑端的错题本服务。<br>请确认电脑上的「洛谷错题本」正在运行、手机与电脑连的是同一个 WiFi。</div>`;
+  }
+}
+
+function section(title, html) {
+  if (!html) return '';
+  return `<section class="panel"><h3>${title}</h3><div class="md">${html}</div></section>`;
+}
+
+async function showDetail(id) {
+  $('#list-screen').hidden = true;
+  $('#detail-screen').hidden = false;
+  $('#back').hidden = false;
+  $('#head-sub').textContent = '';
+  const box = $('#detail');
+  box.innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    const p = await fetchJSON('/api/detail?id=' + id);
+    state.current = p;
+    const timeline = (p.timeline || []).length ? `
+      <section class="panel"><h3>记录</h3>
+        <div class="tl">${p.timeline.map((t) => `
+          <div class="item"><div class="t">${esc(t.created_at)}${t.title ? ' · ' + esc(t.title) : ''}</div>
+          <div class="c">${t.content}</div></div>`).join('')}
+        </div>
+      </section>` : '';
+    const gallery = (p.images || []).length ? `
+      <section class="panel"><h3>截图</h3>
+        <div class="gallery">${p.images.map((img) => `<img loading="lazy" src="/api/image?id=${img.id}" alt="">`).join('')}</div>
+      </section>` : '';
+    box.innerHTML = `
+      <div class="detail-head">
+        <div class="row2">${pill(p.status)} ${p.difficulty ? `<span class="pill">${esc(p.difficulty)}</span>` : ''}
+          <span class="pid">${esc(p.pid)}</span></div>
+        <h2>${esc(p.title)}</h2>
+        ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noreferrer">在洛谷打开 ↗</a>` : ''}
+      </div>
+      ${section('题目答案', p.answer_html)}
+      ${section('我的答案', p.my_answer_html)}
+      ${section('错误点解析', p.error_html)}
+      ${section('收获知识点', p.takeaway_html)}
+      ${gallery}
+      ${timeline}
+    `;
+    window.scrollTo(0, 0);
+  } catch (err) {
+    box.innerHTML = `<div class="offline">加载失败：${esc(err.message)}<br>检查电脑端是否仍在运行。</div>`;
+  }
+}
+
+function showList() {
+  $('#list-screen').hidden = false;
+  $('#detail-screen').hidden = true;
+  $('#back').hidden = true;
+  window.scrollTo(0, 0);
+}
+
+function route() {
+  const m = location.hash.match(/^#\/p\/(\d+)/);
+  if (m) showDetail(m[1]); else showList();
+}
+
+$('#back').addEventListener('click', () => { 
+  if (location.hash) location.hash = ''; else showList();
+});
+
+$('#search').addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  renderList(state.items.filter((p) => !q
+    || (p.title || '').toLowerCase().includes(q)
+    || (p.pid || '').toLowerCase().includes(q)));
+});
+
+window.addEventListener('hashchange', route);
+loadList().then(route);
+</script>
+</body>
+</html>
