@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.luogu.mistakebook'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.luogu.mistakebook"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += layout.buildDirectory.dir("generated/mobileAssets").get().asFile
+        }
+    }
+}
+
+def copyMobileHtml = tasks.register("copyMobileHtml", Copy) {
+    from("${rootDir}/../ui/mobile.html")
+    into(layout.buildDirectory.dir("generated/mobileAssets"))
+}
+
+tasks.named("preBuild") {
+    dependsOn(copyMobileHtml)
+}

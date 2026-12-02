@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import base64
+import html
+import json
 import os
 import re
 import sys
@@ -223,6 +225,62 @@ class Api:
         out_path = out_dir / f"错题本-{datetime.now():%Y%m%d-%H%M}.md"
         out_path.write_text("\n".join(lines), encoding="utf-8")
         return {"path": str(out_path)}
+
+    def export_mobile(self):
+        """导出手机版只读数据：渲染好的 HTML、高亮样式与截图。"""
+        with self.db.lock:
+            rows = self.db.all_for_export()
+            items = []
+            for p in rows:
+                detail = self.db.get_problem(p["id"]) or {}
+                images = []
+                for img in detail.get("images") or []:
+                    blob = self.db.get_image(img["id"])
+                    if not blob:
+                        continue
+                    encoded = base64.b64encode(blob["data"]).decode("ascii")
+                    images.append({
+                        "name": img["filename"],
+                        "src": f"data:{blob['mime']};base64,{encoded}",
+                    })
+                answer = (p.get("answer") or "").strip()
+                my_answer = (p.get("my_answer") or "").strip()
+                items.append({
+                    "id": p["id"],
+                    "pid": p["pid"],
+                    "title": p["title"],
+                    "difficulty": p["difficulty"],
+                    "status": p["status"],
+                    "url": p["url"],
+                    "updated_at": p.get("updated_at", ""),
+                    "answer_html": self.highlight_code(p.get("answer") or "", p.get("language") or "cpp") if answer else "",
+                    "my_answer_html": self.highlight_code(p.get("my_answer") or "", p.get("language") or "cpp") if my_answer else "",
+                    "error_html": self.render_note(p.get("error_analysis") or ""),
+                    "takeaway_html": self.render_note(p.get("takeaways") or ""),
+                    "images": images,
+                    "timeline": [
+                        {
+                            "kind": t["kind"],
+                            "title": t["title"],
+                            "content": html.escape(t["content"] or ""),
+                            "created_at": t["created_at"],
+                        }
+                        for t in p.get("timeline") or []
+                    ],
+                })
+            css = self.highlight_css()
+        payload = {
+            "version": 1,
+            "exported_at": f"{datetime.now():%Y-%m-%d %H:%M}",
+            "css": css,
+            "items": items,
+        }
+        out_dir = Path(self.db.data_dir) / "导出"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / f"手机版-{datetime.now():%Y%m%d-%H%M}.json"
+        body = json.dumps(payload, ensure_ascii=False)
+        out_path.write_text(body, encoding="utf-8")
+        return {"path": str(out_path), "count": len(items), "size": len(body.encode("utf-8"))}
 
 
 def main():

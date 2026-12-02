@@ -17,6 +17,7 @@
     --code-bg: #f1f3f6;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
@@ -114,6 +115,7 @@
 <header>
   <button class="icon-btn" id="back" hidden>‹</button>
   <h1 id="head-title">洛谷错题本<span class="sub" id="head-sub"></span></h1>
+  <button class="icon-btn" id="import" hidden>↓</button>
 </header>
 
 <div id="list-screen">
@@ -126,6 +128,33 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const state = { items: [], current: null };
+
+// 安卓 App 模式下由原生注入 AndroidBridge；浏览器/局域网模式为 null
+const APP = window.AndroidBridge || null;
+const IS_APP = !!(APP && APP.loadData);
+let BUNDLE = null;
+
+async function bundle() {
+  if (!IS_APP) return null;
+  if (!BUNDLE) {
+    const raw = APP.loadData();
+    BUNDLE = raw ? JSON.parse(raw) : { items: [], css: '' };
+    if (BUNDLE.css) {
+      const style = document.createElement('style');
+      style.textContent = BUNDLE.css;
+      document.head.appendChild(style);
+    }
+  }
+  return BUNDLE;
+}
+
+function reloadBundle() {
+  BUNDLE = null;
+  state.items = [];
+  location.hash = '';
+  loadList();
+}
+window.reloadBundle = reloadBundle;
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -166,6 +195,18 @@ function renderList(items) {
 }
 
 async function loadList() {
+  if (IS_APP) {
+    const data = await bundle();
+    state.items = data.items || [];
+    $('#head-sub').textContent = state.items.length ? state.items.length + ' 道题' : '';
+    $('#import').hidden = false;
+    if (!state.items.length) {
+      $('#list').innerHTML = '<div class="offline">还没有导入数据。<br>在电脑上点「导出手机数据」，把 JSON 文件发到手机，再点右上角 ↓ 导入。</div>';
+      return;
+    }
+    renderList(state.items);
+    return;
+  }
   try {
     const data = await fetchJSON('/api/list');
     state.items = data.items;
@@ -189,7 +230,14 @@ async function showDetail(id) {
   const box = $('#detail');
   box.innerHTML = '<div class="empty">加载中…</div>';
   try {
-    const p = await fetchJSON('/api/detail?id=' + id);
+    let p;
+    if (IS_APP) {
+      const data = await bundle();
+      p = (data.items || []).find((it) => String(it.id) === String(id));
+      if (!p) throw new Error('题目不存在');
+    } else {
+      p = await fetchJSON('/api/detail?id=' + id);
+    }
     state.current = p;
     const timeline = (p.timeline || []).length ? `
       <section class="panel"><h3>记录</h3>
@@ -200,7 +248,7 @@ async function showDetail(id) {
       </section>` : '';
     const gallery = (p.images || []).length ? `
       <section class="panel"><h3>截图</h3>
-        <div class="gallery">${p.images.map((img) => `<img loading="lazy" src="/api/image?id=${img.id}" alt="">`).join('')}</div>
+        <div class="gallery">${p.images.map((img) => `<img loading="lazy" src="${esc(img.src || ('/api/image?id=' + img.id))}" alt="">`).join('')}</div>
       </section>` : '';
     box.innerHTML = `
       <div class="detail-head">
@@ -218,7 +266,7 @@ async function showDetail(id) {
     `;
     window.scrollTo(0, 0);
   } catch (err) {
-    box.innerHTML = `<div class="offline">加载失败：${esc(err.message)}<br>检查电脑端是否仍在运行。</div>`;
+    box.innerHTML = `<div class="offline">加载失败：${esc(err.message)}${IS_APP ? '' : '<br>检查电脑端是否仍在运行。'}</div>`;
   }
 }
 
@@ -244,6 +292,8 @@ $('#search').addEventListener('input', (e) => {
     || (p.title || '').toLowerCase().includes(q)
     || (p.pid || '').toLowerCase().includes(q)));
 });
+
+$('#import').addEventListener('click', () => { if (IS_APP) APP.pickFile(); });
 
 window.addEventListener('hashchange', route);
 loadList().then(route);

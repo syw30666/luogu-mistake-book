@@ -121,6 +121,15 @@ function bindStatic() {
       toast(`导出失败：${err.message || err}`, true);
     }
   });
+  $('#export-mobile-btn').addEventListener('click', async () => {
+    try {
+      const res = await api('export_mobile');
+      const mb = (res.size / 1024 / 1024).toFixed(1);
+      toast(`已导出 ${res.count} 道题（${mb}MB）：${res.path}`);
+    } catch (err) {
+      toast(`导出失败：${err.message || err}`, true);
+    }
+  });
   $('#open-dir-btn').addEventListener('click', () => api('open_data_dir'));
   $('#mobile-btn').addEventListener('click', openMobileModal);
   $('#mobile-close').addEventListener('click', () => { $('#mobile-modal').hidden = true; });

@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "android/**"
+      - "ui/mobile.html"
       - ".github/workflows/android.yml"
 
 jobs:
@@ -18,37 +19,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Android SDK packages
-        run: |
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" >/dev/null
-
       - name: Build APK
+        working-directory: android
         run: |
-          set -euo pipefail
-          SDK="$ANDROID_HOME"
-          BT="$SDK/build-tools/34.0.0"
-          AJ="$SDK/platforms/android-34/android.jar"
-          mkdir -p build/classes build/dex
-          javac -source 8 -target 8 -classpath "$AJ" -d build/classes $(find android/src -name "*.java")
-          "$BT/d8" --lib "$AJ" --release --output build/dex $(find build/classes -name "*.class")
-          "$BT/aapt2" link -o build/base.apk -I "$AJ" \
-            --manifest android/AndroidManifest.xml \
-            --min-sdk-version 21 --target-sdk-version 34
-          (cd build && zip -q -j base.apk dex/classes.dex)
-          "$BT/zipalign" -f 4 build/base.apk build/aligned.apk
-          keytool -genkeypair -keystore build/ks.jks -alias app -keyalg RSA -keysize 2048 \
-            -validity 10000 -storepass luogubook -keypass luogubook \
-            -dname "CN=Luogu Book,O=Luogu,C=CN" >/dev/null 2>&1
-          "$BT/apksigner" sign --ks build/ks.jks --ks-pass pass:luogubook \
-            --key-pass pass:luogubook --out build/LuoguMistakeBook.apk build/aligned.apk
-          "$BT/apksigner" verify build/LuoguMistakeBook.apk
-          "$BT/aapt2" dump badging build/LuoguMistakeBook.apk | head -5
-          ls -lh build/LuoguMistakeBook.apk
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
-          name: android-apk
-          path: build/LuoguMistakeBook.apk
+          name: LuoguMistakeBook-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
