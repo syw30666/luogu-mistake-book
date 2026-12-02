@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>洛谷错题本</title>
+<link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">错</div>
+      <div class="brand-text">
+        <strong>洛谷错题本</strong>
+        <span>做题 · 复盘 · 复习</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item" data-view="list">
+        <span class="nav-ico">▤</span><span>题目列表</span>
+      </button>
+      <button class="nav-item" data-view="review">
+        <span class="nav-ico">↻</span><span>今日复习</span>
+        <em class="badge" id="due-badge" hidden>0</em>
+      </button>
+      <button class="nav-item" data-view="stats">
+        <span class="nav-ico">◔</span><span>统计</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <button class="ghost-btn" id="export-btn">导出 Markdown</button>
+      <button class="ghost-btn" id="open-dir-btn">数据目录</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="view" id="view-list">
+      <header class="page-head">
+        <div>
+          <h1>题目列表</h1>
+          <p class="sub" id="list-sub">还没有题目，先记录第一道吧</p>
+        </div>
+        <div class="head-actions">
+          <button class="primary-btn" id="new-btn">＋ 记一道题</button>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <input type="search" id="search-input" class="search" placeholder="搜索题号、标题、答案解析…">
+        <select id="status-filter" class="select">
+          <option value="">全部状态</option>
+          <option value="WA">WA</option>
+          <option value="AC">AC</option>
+          <option value="TLE">TLE</option>
+          <option value="RE">RE</option>
+          <option value="未AC">未AC</option>
+          <option value="待重做">待重做</option>
+        </select>
+        <select id="sort-select" class="select">
+          <option value="updated">最近修改</option>
+          <option value="title">按题号</option>
+          <option value="mastery">掌握度低优先</option>
+        </select>
+        <button class="ghost-btn" id="clear-filter">清除筛选</button>
+      </div>
+
+      <div id="list-container" class="list"></div>
+    </section>
+
+    <section class="view" id="view-detail" hidden></section>
+    <section class="view" id="view-editor" hidden></section>
+    <section class="view" id="view-review" hidden></section>
+    <section class="view" id="view-stats" hidden></section>
+  </main>
+</div>
+
+<input type="file" id="ocr-file-input" accept="image/*" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js?v=9"></script>
+</body>
+</html>
