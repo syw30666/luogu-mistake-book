@@ -76,7 +76,10 @@ class Api:
     def highlight_css(self) -> str:
         formatter = HtmlFormatter(style="default")
         # highlight_code 输出 .highlight，Markdown 代码块输出 .codehilite，两者都要着色
-        return formatter.get_style_defs(".codehilite") + "\n" + formatter.get_style_defs(".highlight")
+        css = formatter.get_style_defs(".codehilite") + "\n" + formatter.get_style_defs(".highlight")
+        # Pygments 自带浅色背景，会把应用内的深色代码块刷成白底浅字，这里强制透明
+        css += "\n.highlight, .codehilite { background: transparent; }\n"
+        return css
 
     def highlight_code(self, code: str, language: str = "cpp") -> str:
         try:
