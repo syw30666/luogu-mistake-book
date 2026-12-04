@@ -41,7 +41,7 @@ pyinstaller 洛谷错题本.spec
 
 3. 打开仓库的 **Releases → Draft a new release**，选 `v1.0.0`；
 4. 标题写 `v1.0.0`，说明用下面的模板；
-5. 把 `dist\洛谷错题本.exe` 拖进附件区（文件名不要改，README 里指向的就是它）；
+5. 把 `dist\洛谷错题本.exe` 拖进附件区。**建议上传前改成 ASCII 文件名**（如 `luogu-mistake-book-v1.1.0.exe`）：中文名经过某些命令行工具上传时会被改成 `default.exe`，README 里的下载名就对不上了；
 6. 发布。
 
 ## Release 说明模板

@@ -61,7 +61,7 @@ python app.py
 
 Windows 也可以直接双击 `启动.bat`（会检查虚拟环境）。
 
-不想配环境的话，去 [Releases](https://github.com/syw30666/luogu-mistake-book/releases) 下载 `洛谷错题本.exe`，双击运行。
+不想配环境的话，去 [Releases](https://github.com/syw30666/luogu-mistake-book/releases) 下载 `luogu-mistake-book-v1.1.0.exe`，双击运行。
 
 **数据位置**：默认在 `%USERPROFILE%\Documents\洛谷错题本数据`，整个目录复制走就是完整备份。
 
