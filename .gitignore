@@ -20,3 +20,6 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# 允许打包脚本入库
+!洛谷错题本.spec
