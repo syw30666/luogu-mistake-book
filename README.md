@@ -21,9 +21,9 @@
 
 ## 界面
 
-| 错题列表 | 题目详情 | 复习计划 |
-|---|---|---|
-| ![列表](docs/screenshots/list.png) | ![详情](docs/screenshots/detail.png) | ![复习](docs/screenshots/review.png) |
+题目列表：按状态筛选、按更新时间排序，一眼看到每道题的错误点和下次复习时间。
+
+![题目列表](docs/screenshots/main.png)
 
 ## 技术栈与取舍
 
